@@ -1,0 +1,417 @@
+import type { Unit } from '../types';
+import { B, F, K, L, O, Q, R, T, W, X, table } from './dsl';
+
+export const UNITS_1: Unit[] = [
+  // ============================================================ 1
+  {
+    n: 1, title: 'Security foundations', sub: 'The vocabulary everything else is built on', color: '#58cc02', icon: '🛡️', tools: ['interview'],
+    can: ['Explain confidentiality, integrity and availability', 'Tell a threat, a vulnerability and a risk apart', 'Name the teams, tools and frameworks a SOC relies on'],
+    lessons: [
+      L('1-1', '🔺', 'The CIA triad', 'What security protects', {
+        tips: [T('Three goals', '<p>Almost every attack breaks at least one of these:</p>' + table(['Goal', 'Question', 'Broken by'], [['Confidentiality', 'Who can read it?', 'Data leak, sniffing'], ['Integrity', 'Was it changed?', 'Tampering, defacement'], ['Availability', 'Can we use it?', 'DDoS, ransomware']]))],
+        terms: [
+          W('Confidentiality | Only authorised people can read the data | 🤫'),
+          W('Integrity | Data stays accurate and unmodified, or changes can be detected | 🧩'),
+          W('Availability | Systems and data are usable when they are needed | ⏱️'),
+          W('Non-repudiation | A person can’t credibly deny an action they performed | ✍️ | Digital signatures provide it; a shared-key MAC does not.'),
+          W('Defence in depth; defense in depth | Several independent layers of protection, so one failure is not enough | 🧅'),
+          W('Least privilege; principle of least privilege | Give each user or program only the rights its task requires | 🗝️'),
+        ],
+        sorts: [B('Which goal does the incident mainly break?', { Confidentiality: ['A customer database is leaked', 'Someone sniffs passwords on Wi-Fi'], Integrity: ['A bank transfer amount is altered', 'A web page is defaced'], Availability: ['A DDoS takes a shop offline', 'A server room loses power'] })],
+        quizzes: [Q('Ransomware encrypts a hospital’s files and the gang also publishes them. Which goals are broken?', 'Availability and confidentiality', ['Only availability', 'Only confidentiality', 'Non-repudiation only'], 'Encryption blocks use; publication leaks the data. This is called double extortion.')],
+        fills: [F('A backup mainly protects ___.', 'availability', ['confidentiality', 'non-repudiation', 'authentication'], 'It lets you restore lost data. The backup itself must also be kept confidential.')],
+      }),
+      L('1-2', '⚠️', 'Threat, vulnerability, risk', 'Use the three words precisely', {
+        tips: [T('Risk needs both halves', '<p><b>Risk = likelihood × impact.</b> A vulnerability with no threat, or a threat with nothing to exploit, creates little risk.</p>')],
+        terms: [
+          W('Threat | Something that could cause harm, such as an attacker, a flood or a mistake | 🌩️'),
+          W('Vulnerability | A weakness that a threat could exploit | 🕳️'),
+          W('Risk | The likelihood of harm combined with its impact | 🎲'),
+          W('Exploit | Code or a technique that takes advantage of a weakness | 💥'),
+          W('Attack surface | All the points where an attacker could try to get in | 🎯'),
+          W('Threat modelling; threat modeling | Listing assets, likely attackers and attacks, then ranking what to fix | 🗺️ | STRIDE is a well-known checklist for it.'),
+          W('Zero-day; 0-day | A flaw exploited before a fix is available | 0️⃣'),
+        ],
+        quizzes: [
+          Q('An old server has a critical flaw but is powered off in a locked cupboard. What is true?', 'The vulnerability exists, but the risk is low', ['There is no vulnerability', 'The risk is critical', 'The threat is the cupboard'], 'Exposure drives likelihood.'),
+          Q('Turning off an unused service mainly reduces the…', 'attack surface', ['impact', 'zero-day', 'threat actor'], 'What is not running can’t be attacked.'),
+        ],
+        orders: [O('Order a simple threat-modelling session', ['List the assets worth protecting', 'Identify threats against them', 'Rate likelihood and impact', 'Choose and apply mitigations', 'Check that they work'])],
+      }),
+      L('1-3', '🖥️', 'Inside a SOC', 'The people and tools that detect attacks', {
+        terms: [
+          W('SOC; Security Operations Center | The team that monitors, detects and responds to security events | 🏢'),
+          W('SIEM; Security Information and Event Management | Collects logs from many systems and correlates them into alerts | 📊'),
+          W('EDR; Endpoint Detection and Response | Watches laptops and servers for suspicious behaviour and can isolate them | 💻'),
+          W('IDS; Intrusion Detection System | Detects suspicious traffic and raises an alert without blocking it | 👀'),
+          W('IPS; Intrusion Prevention System | Sits in line with traffic and can block an attack | ⛔'),
+          W('False positive | An alert about something harmless | 🔔'),
+          W('False negative | A real attack that triggered no alert | 🔕'),
+        ],
+        quizzes: [Q('Which result worries a SOC manager most?', 'False negative', ['False positive', 'True negative', 'True positive'], 'Nobody is looking at an attack that raised no alert.')],
+        fills: [F('An IDS warns; an ___ can also block.', 'IPS', ['SOC', 'ISO', 'OSI'], 'It must be in line with traffic to do that.')],
+        scenarios: [X('First hour on shift',
+          ['The SIEM shows 400 failed logins on one account, then one success from a new country.', 'Treat it as a likely compromise: check with the user and lock the session', ['Close it, since the login succeeded', 'Wait for a second account to be hit'], 'Many failures followed by a success is the classic trace of a guessed password.'],
+          ['The user confirms it was not them.', 'Isolate, reset credentials, revoke sessions, and look for what the account did', ['Only change the password', 'Delete the logs to clean up'], 'A new password alone may leave open sessions and new mailbox rules behind.'])],
+      }),
+      L('1-4', '📐', 'Frameworks and threats', 'The names you will meet at work', {
+        terms: [
+          W('MITRE ATT&CK; ATT&CK | A knowledge base of real attacker tactics and techniques | 🧭 | Companions: CAR (analytics), D3FEND (defences) and Engage (deception).'),
+          W('CWE; Common Weakness Enumeration | A catalogue of types of software weakness, such as SQL injection | 📒'),
+          W('CVE; Common Vulnerabilities and Exposures | An identifier for one specific known vulnerability in a product | 🏷️'),
+          W('ISO 27001; ISO/IEC 27001 | The standard for an information security management system | 📜'),
+          W('PCI DSS | Security rules for anyone handling payment card data | 💳'),
+          W('Supply-chain attack; supply chain attack | Compromising a supplier or component to reach its customers | 🚚'),
+          W('Watering hole attack; watering hole | Infecting a website that the intended victims often visit | 🦓'),
+        ],
+        quizzes: [
+          Q('`CWE-89` and `CVE-2021-44228`: which statement is right?', 'The first is a type of weakness, the second one specific flaw', ['Both name specific flaws', 'The first is a patch, the second an exploit', 'Both are ISO controls'], 'CWE-89 is SQL injection as a class. CVE-2021-44228 is Log4Shell.'),
+          Q('Malicious code arrives inside a signed update from a trusted vendor. This is a…', 'supply-chain attack', ['watering hole attack', 'brute-force attack', 'false positive'], 'The signature is valid because the vendor itself was compromised.'),
+        ],
+      }),
+    ],
+    story: R('The quiet update', ['Brightline, a small firm, uses a popular accounting tool. On Monday the tool updates itself. The update is correctly signed by its vendor.', 'On Wednesday the EDR on one laptop reports the accounting tool starting a command shell. An analyst sees many similar alerts that week, assumes noise, and closes it.', 'On Friday the accounting database appears for sale. The shop’s website still works normally.', 'The vendor then announces that attackers had entered its build server.'],
+      '+ This was a supply-chain attack | The vendor was compromised to reach its customers.', '- The valid signature proved the update was safe | It only proved who signed it.', '- The EDR alert was a false positive | It was a true positive that an analyst dismissed.', '+ Confidentiality was broken but availability was not | Data leaked while services kept running.', '+ Alert fatigue contributed to the breach | Too much noise led to a bad decision.'),
+  },
+  // ============================================================ 2
+  {
+    n: 2, title: 'Networking basics', sub: 'Models, addresses and subnets', color: '#1cb0f6', icon: '🌐', tools: ['subnet', 'binary'],
+    can: ['Place protocols and devices in the OSI and TCP/IP models', 'Read an IPv4 address and compute its subnet', 'Explain TCP, UDP and ICMP behaviour'],
+    lessons: [
+      L('2-1', '🧱', 'Models and layers', 'OSI, TCP/IP and what each layer calls its data', {
+        tips: [T('Seven layers', table(['#', 'OSI layer', 'Data unit', 'Example'], [['7', 'Application', 'Data', 'HTTP, DNS'], ['6', 'Presentation', 'Data', 'Encoding'], ['5', 'Session', 'Data', 'Sessions'], ['4', 'Transport', 'Segment / datagram', 'TCP, UDP'], ['3', 'Network', 'Packet', 'IP, router'], ['2', 'Data link', 'Frame', 'Ethernet, switch'], ['1', 'Physical', 'Bits', 'Cable, hub']]) + '<p>TCP/IP is usually drawn with 4 or 5 layers and merges 5 to 7 into Application.</p>')],
+        terms: [
+          W('Encapsulation | Each layer wraps the data from the layer above with its own header | 📦'),
+          W('Router | Layer 3 device that forwards packets between networks | 📡'),
+          W('Switch | Layer 2 device that sends frames to the right port by MAC address | 🔀'),
+          W('Hub | Layer 1 device that repeats every signal on all ports | 📢'),
+          W('MAC address | 48-bit hardware address used on the local network | 🏷️'),
+          W('Full duplex; full-duplex | Both sides can send at the same time | ↔️ | Half duplex takes turns, like a walkie-talkie. Simplex goes one way only.'),
+        ],
+        orders: [O('Order the OSI layers from bottom to top', ['Physical', 'Data link', 'Network', 'Transport', 'Session', 'Presentation', 'Application'])],
+        quizzes: [Q('Why is sniffing easier on a hub than on a switch?', 'A hub sends every frame to every port', ['A hub decrypts traffic', 'A switch has no MAC table', 'A hub works at layer 3'], 'On a switch, the attacker needs port mirroring or ARP poisoning.')],
+        sorts: [B('Which layer?', { 'Layer 2': ['Ethernet frame', 'MAC address', 'Switch'], 'Layer 3': ['IP packet', 'Router', 'ICMP'], 'Layer 4': ['TCP segment', 'UDP datagram', 'Port number'] })],
+      }),
+      L('2-2', '🏠', 'IP addresses', 'Structure, classes and private ranges', {
+        tips: [T('IPv4 in one minute', '<p>32 bits, written as four octets from 0 to 255. The <b>mask</b> says which bits are the network part.</p>' + table(['Class', 'First bits', 'First octet'], [['A', '0', '0–127'], ['B', '10', '128–191'], ['C', '110', '192–223'], ['D', '1110', '224–239 (multicast)'], ['E', '1111', '240–255 (reserved)']]) + '<p>Classes are history: modern networks use CIDR prefixes such as /26.</p>')],
+        terms: [
+          W('IPv4 | 32-bit addressing written as four numbers from 0 to 255 | 4️⃣'),
+          W('IPv6 | 128-bit addressing written in hexadecimal | 6️⃣'),
+          W('Default gateway; gateway | The router a host uses to reach other networks | 🚪'),
+          W('Subnet mask; netmask | Marks which bits of an address belong to the network | 🎭'),
+          W('Private address; private IP address | An address for internal use that is not routed on the internet | 🏡 | 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16.'),
+          W('NAT; Network Address Translation | Rewrites addresses so private hosts can use a public one | 🔁 | With PAT (overload), many hosts share one address and are told apart by port.'),
+        ],
+        quizzes: [Q('Which address is private?', '`172.20.4.9`', ['`172.33.4.9`', '`192.169.1.1`', '`11.0.0.5`'], 'The 172 range runs from 172.16 to 172.31.'), Q('What does `127.0.0.1` refer to?', 'The machine itself', ['The default gateway', 'The DNS server', 'A broadcast address'], 'The loopback address.')],
+        fills: [F('ANDing an IP address with its mask gives the ___.', 'network address', ['broadcast address', 'MAC address', 'default gateway'], 'Host bits become 0.')],
+      }),
+      L('2-3', '✂️', 'Subnetting', 'Split networks and count hosts', {
+        tips: [T('The method', '<p>With prefix /p, there are <b>32 − p</b> host bits.</p><ul><li>Usable hosts: 2<sup>host bits</sup> − 2 (minus network and broadcast)</li><li>Block size in the last octet: 256 − mask octet</li></ul><p>Example 192.168.1.77/26: mask .192, block 64, so the network is .64 and broadcast .127, with 62 hosts.</p>')],
+        terms: [
+          W('CIDR; Classless Inter-Domain Routing | Writing networks with any prefix length, such as /27, instead of classes | ➗'),
+          W('VLSM; Variable Length Subnet Masking | Using different subnet sizes inside the same network | 📏'),
+          W('Broadcast address | The last address of a subnet, which reaches every host in it | 📣'),
+        ],
+        quizzes: [
+          Q('How many usable hosts in a /25?', '126', ['128', '254', '62'], '2^7 − 2 = 126.'),
+          Q('Network of `10.1.2.200/27`?', '`10.1.2.192`', ['`10.1.2.200`', '`10.1.2.128`', '`10.1.2.224`'], 'Blocks of 32: 192 to 223.'),
+          Q('You need a subnet for 50 hosts. Smallest that fits?', '/26', ['/27', '/25', '/28'], '/26 has 62 usable hosts; /27 has only 30.'),
+          Q('How many /25 networks fit in a /16?', '512', ['256', '128', '1024'], '25 − 16 = 9 borrowed bits, and 2^9 = 512.'),
+        ],
+        fills: [F('The mask of a /25 is 255.255.255.___.', '128', ['192', '224', '0'], 'One bit borrowed in the last octet.')],
+        orders: [O('Plan addressing with VLSM', ['List each subnet and its number of hosts', 'Sort them from largest to smallest', 'Pick the smallest prefix that fits the first one', 'Allocate it, then continue at the next free address'], 'Largest first avoids gaps and overlaps.')],
+      }),
+      L('2-4', '🤝', 'TCP, UDP and ICMP', 'How data travels, and how we test it', {
+        terms: [
+          W('TCP; Transmission Control Protocol | Reliable, ordered, connection-based transport | 📞'),
+          W('UDP; User Datagram Protocol | Fast transport with no connection and no delivery guarantee | 📮'),
+          W('ICMP; Internet Control Message Protocol | Carries network errors and diagnostics such as ping | 🏓'),
+          W('Three-way handshake; 3-way handshake; TCP handshake | SYN, SYN-ACK, ACK: how a TCP connection opens | 🤝'),
+          W('TTL; Time to live | Hop counter: each router lowers it, and the packet is dropped at 0 | ⏳'),
+          W('Port | 16-bit number that identifies a service on a host | 🔌 | 0 to 65535. Below 1024 are the well-known ports.'),
+        ],
+        orders: [O('Order the opening of a TCP connection', ['Client sends SYN', 'Server replies SYN-ACK', 'Client sends ACK', 'Data flows'])],
+        quizzes: [
+          Q('How does traceroute discover each router?', 'It sends packets with increasing TTL values', ['It asks the DNS root servers', 'It reads the ARP cache', 'It opens SSH on each hop'], 'Each router that drops a packet answers with an ICMP “time exceeded”.'),
+          Q('ICMP type 3 and type 8 mean…', 'destination unreachable, echo request', ['echo reply, redirect', 'time exceeded, echo reply', 'echo request, destination unreachable'], 'Type 0 is the echo reply.'),
+          Q('What does a SYN flood exhaust?', 'The server’s table of half-open connections', ['The DNS cache', 'The client’s disk', 'The MAC table'], 'The final ACK never arrives. SYN cookies help.'),
+        ],
+        sorts: [B('Typical transport', { TCP: ['Web page (HTTP/1.1)', 'SSH session', 'File transfer'], UDP: ['DNS lookup', 'DHCP', 'Live voice'] })],
+        cmds: [K('Linux: show the route packets take to example.com', 'traceroute example.com', ['ping example.com', 'netstat example.com', 'arp example.com'], 'Windows calls it `tracert`.')],
+      }),
+    ],
+    story: R('The printer that vanished', ['An office uses 192.168.10.0/24. To separate teams, Sam splits it: sales gets 192.168.10.0/25 and design gets 192.168.10.128/25.', 'The printer keeps its old address, 192.168.10.140, and is still plugged into the sales switch. Its mask becomes 255.255.255.128.', 'Sales can no longer print. Pinging the printer from a sales PC sends the packets to the gateway, which looks for the address on the design side.', 'Sam gives the printer 192.168.10.20 and everything works.'],
+      '+ Each new subnet has 126 usable addresses | 2^7 − 2.', '+ 192.168.10.140 belongs to the design subnet | It falls between .128 and .255.', '- The sales PCs contacted the printer directly at layer 2 | They saw it as remote and used the gateway.', '- The mask of a /25 is 255.255.255.0 | That is a /24.'),
+  },
+  // ============================================================ 3
+  {
+    n: 3, title: 'Protocols and routing', sub: 'How networks run, and how they are abused', color: '#ce82ff', icon: '🛰️', tools: ['ports'],
+    can: ['Follow ARP, DHCP and DNS exchanges', 'Compare RIP, OSPF and BGP', 'Match services with their ports and secure versions'],
+    lessons: [
+      L('3-1', '📇', 'ARP and DHCP', 'Getting an address and finding neighbours', {
+        terms: [
+          W('ARP; Address Resolution Protocol | Finds the MAC address that belongs to a local IP address | 📇'),
+          W('ARP poisoning; ARP spoofing | Sending false ARP replies so traffic passes through the attacker | ☠️ | Defences: Dynamic ARP Inspection, static entries, encrypted protocols.'),
+          W('DHCP; Dynamic Host Configuration Protocol | Leases IP settings to hosts automatically | 🎟️ | UDP 67 on the server, 68 on the client.'),
+          W('DHCP snooping | Switch feature that blocks DHCP offers from untrusted ports | 🕵️'),
+        ],
+        orders: [O('Order the DHCP exchange (DORA)', ['Discover', 'Offer', 'Request', 'Acknowledge'], 'The client normally tries to renew at 50% of the lease.')],
+        quizzes: [
+          Q('Why is ARP poisoning possible?', 'ARP replies are not authenticated', ['ARP uses weak encryption', 'ARP runs over TCP', 'MAC addresses are secret'], 'Hosts even accept replies they never asked for.'),
+          Q('A rogue DHCP server can most easily…', 'give clients a malicious gateway or DNS server', ['read the router’s password', 'change MAC addresses', 'break TLS encryption'], 'That puts it in the path of the traffic.'),
+        ],
+        fills: [F('A client without an address sends DHCP Discover to ___.', '255.255.255.255', ['127.0.0.1', '0.0.0.1', '8.8.8.8'], 'It does not know the server yet, so it broadcasts.')],
+      }),
+      L('3-2', '📖', 'DNS', 'Names into addresses', {
+        tips: [T('Record types', table(['Record', 'Holds'], [['A / AAAA', 'IPv4 / IPv6 address'], ['MX', 'Mail server'], ['NS', 'Name server of the zone'], ['CNAME', 'Alias to another name'], ['TXT', 'Free text, such as SPF'], ['SOA', 'Zone settings']]))],
+        terms: [
+          W('DNS; Domain Name System | Hierarchical system that turns names into addresses | 📖'),
+          W('MX record; MX | DNS record that names a domain’s mail servers | 📬'),
+          W('Recursive resolver; recursive server | Server that does the whole DNS lookup for the client | 🏃'),
+          W('Authoritative server; authoritative name server | Server that holds the official records of a zone | 👑'),
+          W('Zone transfer; AXFR | Copying a full DNS zone from one server to another | 📋 | Left open to everyone, it hands over a map of the network.'),
+          W('Registrar | Company that sells and registers domain names | 🛒 | The registry runs the TLD; the registrant is the buyer.'),
+        ],
+        orders: [O('A resolver with an empty cache looks up www.example.com', ['Ask a root server', 'Ask the .com server', 'Ask the example.com server', 'Return the address and cache it'])],
+        cmds: [K('Show the mail servers of example.com with dig', ['dig example.com MX', 'dig MX example.com', 'dig -t MX example.com', 'dig example.com mx', 'dig mx example.com'], ['dig example.com A', 'ping -MX example.com', 'whois MX example.com'], '`nslookup -type=mx example.com` works too.')],
+        quizzes: [Q('Infected hosts send thousands of long, random-looking DNS queries to one domain. Likely cause?', 'Data hidden in DNS (tunnelling)', ['A normal zone transfer', 'A DHCP renewal', 'An expired certificate'], 'DNS is often allowed out when other traffic is blocked.')],
+      }),
+      L('3-3', '🧭', 'Routing', 'RIP, OSPF, BGP and their weak points', {
+        tips: [T('Inside or between networks', '<p>An <b>autonomous system</b> is a network under one administration. IGPs route inside it; BGP connects them.</p>' + table(['', 'RIP', 'OSPF', 'BGP'], [['Type', 'Distance vector', 'Link state', 'Path vector'], ['Metric', 'Hops (max 15)', 'Cost', 'Policy and path'], ['Used', 'Small networks', 'Inside a company', 'Internet']]))],
+        terms: [
+          W('RIP; Routing Information Protocol | Distance-vector protocol that counts hops, with a maximum of 15 | 🐢 | UDP 520. Version 2 adds classless routing and authentication.'),
+          W('OSPF; Open Shortest Path First | Link-state protocol that computes shortest paths with Dijkstra’s algorithm | 🕸️ | Every area connects to area 0, the backbone.'),
+          W('BGP; Border Gateway Protocol | Exchanges routes between autonomous systems on the internet | 🌍 | TCP 179.'),
+          W('Autonomous system; AS | A set of networks under one administration and routing policy | 🏛️'),
+          W('BGP hijacking; route hijacking | Announcing someone else’s address blocks to attract their traffic | 🏴‍☠️'),
+          W('RPKI | Signed records that say which AS may announce an address block | 🔏 | BGPsec goes further and signs the path itself.'),
+          W('ABR; Area Border Router | OSPF router that connects an area to the backbone | 🌉 | An ASBR connects OSPF to other routing domains.'),
+        ],
+        quizzes: [Q('In RIP, what does a metric of 16 mean?', 'Unreachable', ['The best route', 'A default route', 'A 16 Mbit/s link'], 'The limit prevents endless counting in loops.'), Q('Which wildcard mask matches a /24 in OSPF?', '`0.0.0.255`', ['`255.255.255.0`', '`0.0.0.0`', '`255.0.0.0`'], 'A wildcard mask is the inverse of a subnet mask.')],
+        sorts: [B('Inside or between autonomous systems?', { 'Interior (IGP)': ['OSPF', 'RIP', 'EIGRP'], 'Exterior (EGP)': ['BGP', 'Peering between ISPs'] })],
+        cmds: [K('Cisco: enter privileged mode from the `>` prompt', ['enable', 'en'], ['configure terminal', 'no shutdown', 'exit'], 'The prompt becomes `#`. Then `configure terminal` enters configuration mode.'), K('Cisco: bring an interface up in interface configuration mode', ['no shutdown', 'no shut'], ['enable', 'interface up', 'start'], 'Router interfaces are down by default.')],
+      }),
+      L('3-4', '🔌', 'Services and ports', 'Clear-text protocols and their secure versions', {
+        tips: [T('Mail and TLS', '<p>SMTP sends, POP3 downloads, IMAP synchronises.</p><p><b>Implicit TLS</b> encrypts from the first byte (465, 993, 995). <b>STARTTLS</b> starts in clear and upgrades (587). Some course slides swap these two names.</p>')],
+        terms: [
+          W('SSH; Secure Shell | Encrypted remote command line, port 22 | 🔐'),
+          W('Telnet | Remote command line in clear text, port 23 | 📟'),
+          W('SMTP; Simple Mail Transfer Protocol | Sends email between clients and servers, ports 25 and 587 | 📤'),
+          W('IMAP; Internet Message Access Protocol | Reads email while keeping it on the server, port 143 or 993 | 📥'),
+          W('RDP; Remote Desktop Protocol | Windows graphical remote access, port 3389 | 🪟'),
+          W('SMB; Server Message Block | Windows file sharing, port 445 | 🗄️ | EternalBlue, used by WannaCry, attacked SMBv1.'),
+        ],
+        sorts: [B('Clear text or encrypted?', { 'Clear text': ['Telnet', 'FTP', 'HTTP', 'POP3 on 110'], Encrypted: ['SSH', 'HTTPS', 'IMAPS on 993', 'SFTP'] })],
+        quizzes: [Q('A mail server answers with a 5xx code. What does it mean?', 'Permanent failure: do not retry', ['Success', 'Temporary problem: retry later', 'Send more data'], '2xx is success, 3xx asks for more, 4xx is temporary.'), Q('Which port should not be open to the whole internet?', '3389', ['443', '80', '53 on a public DNS server'], 'Exposed RDP is a common way in for ransomware. Put it behind a VPN with MFA.')],
+        fills: [F('LDAP uses port 389, and LDAPS uses port ___.', '636', ['443', '993', '88'], '')],
+      }),
+    ],
+    story: R('Free Wi-Fi at the café', ['Nora connects to the café’s Wi-Fi. A man two tables away does too, and his laptop starts sending ARP replies saying that the gateway’s IP address belongs to his MAC address.', 'Nora opens an old forum over HTTP and signs in. She then opens her bank over HTTPS, and the browser shows a certificate warning. She closes the tab.', 'Later she uses her company VPN and works normally.', 'That evening someone posts on the forum from her account.'],
+      '+ The attacker performed ARP poisoning | He falsely claimed the gateway’s address.', '+ The forum password was exposed because HTTP is not encrypted | He was in the path and could read it.', '- Ignoring the bank warning would have been harmless | It probably meant someone was intercepting the connection.', '+ The VPN protected her work traffic from the man in the café | He only saw encrypted packets.'),
+  },
+  // ============================================================ 4
+  {
+    n: 4, title: 'Network defence', sub: 'Firewalls, filtering, segmentation and wireless', color: '#ff9600', icon: '🧱', tools: ['firewall'],
+    can: ['Write and read firewall rules and ACLs', 'Design a DMZ', 'Choose between a proxy, a reverse proxy and a VPN'],
+    lessons: [
+      L('4-1', '🚦', 'Firewalls and ACLs', 'First match wins', {
+        tips: [T('Rules are read top to bottom', '<p>The first matching rule decides. Whatever matches nothing hits the <b>implicit deny</b> at the end.</p>' + table(['Cisco ACL', 'Numbers', 'Filters on', 'Place it'], [['Standard', '1–99, 1300–1999', 'Source only', 'Near the destination'], ['Extended', '100–199, 2000–2699', 'Source, destination, protocol, port', 'Near the source']]))],
+        terms: [
+          W('Firewall | Filters traffic between networks according to rules | 🧱'),
+          W('ACL; Access Control List | Ordered list of permit and deny rules | 📋'),
+          W('Implicit deny | Anything not explicitly allowed is refused | 🚫'),
+          W('Stateful firewall; stateful | Remembers connections and lets their replies through | 🧠'),
+          W('Stateless firewall; stateless | Judges each packet alone, so replies need their own rule | 🐟'),
+        ],
+        quizzes: [
+          Q('Rule 1: allow any to port 80. Rule 2: deny 10.0.0.5. Can 10.0.0.5 reach port 80?', 'Yes, rule 1 matches first', ['No, deny always wins', 'No, because of the implicit deny', 'Only if the firewall is stateless'], 'Put specific rules before general ones.'),
+          Q('Why place a standard ACL near the destination?', 'It only checks the source, so placed early it would block too much', ['It is faster there', 'It needs the destination port', 'Cisco requires it'], ''),
+        ],
+        fills: [F('An ACL that contains only deny lines blocks ___.', 'everything', ['nothing', 'only TCP', 'only the listed hosts'], 'Because of the implicit deny at the end.')],
+      }),
+      L('4-2', '🐧', 'iptables', 'Turn a Linux machine into a packet filter', {
+        tips: [T('Tables and chains', table(['Chain (filter table)', 'Packets'], [['INPUT', 'Going to this machine'], ['OUTPUT', 'Created by this machine'], ['FORWARD', 'Passing through it']]) + '<p>The <b>nat</b> table changes addresses: PREROUTING for the destination, POSTROUTING for the source. The <b>mangle</b> table edits header fields. Newer systems use nftables, with the same ideas.</p>')],
+        terms: [
+          W('INPUT chain; INPUT | Filters packets addressed to the firewall machine itself | 📥'),
+          W('FORWARD chain; FORWARD | Filters packets that pass through the machine to another network | ⏩'),
+          W('DROP | Discards a packet silently | 🕳️'),
+          W('REJECT | Refuses a packet and tells the sender | ✋'),
+          W('DNAT; destination NAT | Rewrites the destination address, for example to publish an internal server | 🎯 | Done in PREROUTING. SNAT rewrites the source in POSTROUTING.'),
+        ],
+        cmds: [
+          K('List the current rules', ['iptables -L'], ['iptables -F', 'iptables -A', 'iptables -D INPUT'], 'Add `-n -v` for numeric addresses and counters.'),
+          K('Append a rule to accept incoming TCP traffic on port 22', ['iptables -A INPUT -p tcp --dport 22 -j ACCEPT'], ['iptables -A OUTPUT -p tcp --dport 22 -j ACCEPT', 'iptables -D INPUT -p tcp --dport 22 -j ACCEPT', 'iptables -A INPUT -p udp --sport 22 -j DROP'], '`-A` appends, `-I` inserts at the top, `-D` deletes.'),
+          K('Set the default policy of INPUT to DROP', ['iptables -P INPUT DROP'], ['iptables -F INPUT DROP', 'iptables -A DROP INPUT', 'iptables -L INPUT DROP'], 'Allow your own SSH access first!'),
+          K('Delete all rules (flush)', ['iptables -F'], ['iptables -L', 'iptables -X', 'iptables -P'], 'Policies stay in place, so flushing with a DROP policy locks you out.'),
+        ],
+        quizzes: [Q('Which rule lets replies to your own connections back in?', 'Accept state ESTABLISHED,RELATED on INPUT', ['Accept everything on INPUT', 'Drop state NEW on OUTPUT', 'Accept state NEW on INPUT'], 'This is what makes the filter stateful.')],
+        scenarios: [X('Remote lockdown', ['You manage a server over SSH and want a default-deny firewall. What comes first?', 'Allow SSH and established connections', ['Set the INPUT policy to DROP', 'Flush all the rules'], 'Otherwise the policy cuts your own session.'], ['SSH is allowed. Next?', 'Set the INPUT policy to DROP and test from a second session', ['Reboot to check', 'Open all ports for testing'], 'Keep the first session open as a way back.'])],
+      }),
+      L('4-3', '🏰', 'DMZ, proxies and VPN', 'Where to put things', {
+        terms: [
+          W('DMZ; demilitarized zone; demilitarised zone | Separate network for servers that must be reached from the internet | 🏝️'),
+          W('VLAN; Virtual LAN | Logical separation of networks on the same switches | 🧬'),
+          W('Forward proxy; proxy | Makes requests on behalf of clients, often to filter or log them | 🙋 | Squid is a common one. Inspecting HTTPS requires clients to trust the proxy’s own CA.'),
+          W('Reverse proxy | Receives requests on behalf of servers | 🛎️ | Good place for TLS, load balancing and a WAF.'),
+          W('VPN; Virtual Private Network | Encrypted tunnel across an untrusted network | 🚇'),
+          W('WAF; Web Application Firewall | Filters HTTP requests to block web attacks | 🕸️'),
+          W('NAC; Network Access Control | Checks a device before letting it onto the network | 🛂'),
+        ],
+        quizzes: [Q('Where does the customer database of a public web shop belong?', 'In the internal network, reachable only by the application server', ['In the DMZ next to the web server', 'Directly on the internet with a strong password', 'On the reverse proxy'], 'If the web server falls, one more barrier remains.'), Q('What does a DMZ limit?', 'How far an attacker can go after taking a public server', ['The number of visitors', 'The need for patches', 'The size of the logs'], '')],
+        sorts: [B('Who does it work for?', { 'Forward proxy': ['Blocks staff from risky sites', 'Hides client addresses'], 'Reverse proxy': ['Spreads load across web servers', 'Ends TLS for a website', 'Hides back-end servers'] })],
+      }),
+      L('4-4', '📶', 'Wireless security', 'Wi-Fi and Bluetooth attacks', {
+        terms: [
+          W('WEP; Wired Equivalent Privacy | Broken early Wi-Fi encryption with a 24-bit IV | 🧻'),
+          W('WPA2 | Wi-Fi protection based on AES-CCMP | 📶'),
+          W('WPA3 | Current Wi-Fi security that resists offline password guessing | 🛡️ | It uses the SAE handshake.'),
+          W('Evil twin; evil twin attack | Fake access point that copies a real network’s name | 👯'),
+          W('Deauthentication attack; deauth attack | Forging frames that disconnect clients from Wi-Fi | ✂️ | Often used to capture the handshake when they reconnect.'),
+          W('Bluesnarfing | Stealing data over Bluetooth | 📱 | Bluejacking only sends messages; bluebugging takes control.'),
+        ],
+        orders: [O('How testers check a WPA2 password’s strength (with permission)', ['Put the card in monitor mode', 'Find the target network', 'Capture a handshake', 'Test a wordlist against it offline', 'Report whether the password was found'])],
+        quizzes: [Q('What defeats an offline attack on a WPA2 handshake?', 'A long, random passphrase', ['Hiding the network name', 'Filtering MAC addresses', 'Lowering the signal power'], 'Hidden names and MAC addresses are both visible to a sniffer.')],
+        fills: [F('WEP fails mainly because its ___ is short and repeats.', 'IV', ['MAC address', 'SSID', 'certificate'], 'Reusing a stream-cipher keystream reveals data.')],
+      }),
+    ],
+    story: R('One flat network', ['A clinic runs everything on one network: reception PCs, the patient database and guest Wi-Fi.', 'A visitor’s infected phone scans the network and finds the database server, which accepts connections from any address.', 'After the incident, the team builds three VLANs with a firewall between them. The last rule of the firewall is “deny any”. Guests may only reach the internet.', 'The first draft allowed “any to any” at the top, to keep things working, and nobody was blocked. A tester spotted it.'],
+      '+ Segmentation would have kept the phone away from the database | Guests had no reason to reach it.', '+ With “any to any” at the top, the rules below it never applied | First match wins.', '- The final “deny any” rule was a mistake | It makes the default deny explicit.', '- VLANs alone, with free routing between them, would have been enough | The firewall between them does the filtering.'),
+  },
+  // ============================================================ 5
+  {
+    n: 5, title: 'Linux for security', sub: 'Permissions, users, hardening', color: '#ff4b4b', icon: '🐧', tools: ['chmod'],
+    can: ['Read and set permissions, including SUID', 'Manage accounts and understand /etc/shadow', 'Harden a Linux system and find evidence in its logs'],
+    lessons: [
+      L('5-1', '📂', 'Files and permissions', 'Who can do what', {
+        tips: [T('Reading rwx', '<p><code>-rwxr-x---</code>: type, then owner, group, others.</p><p>r = 4, w = 2, x = 1. So <code>rwxr-x---</code> is <b>750</b>.</p><p>On a directory, <b>r</b> lists names, <b>w</b> creates and deletes entries, and <b>x</b> lets you enter it.</p>')],
+        terms: [
+          W('chmod | Changes the permissions of a file | 🎚️'),
+          W('chown | Changes the owner of a file | 👤'),
+          W('SUID; setuid; SUID bit | Runs a program with the rights of its owner | 🎖️ | `/usr/bin/passwd` needs it. A flawed SUID-root program gives root to an attacker.'),
+          W('Sticky bit | In a shared directory, only a file’s owner can delete it | 📌 | Used on `/tmp` (mode 1777).'),
+          W('umask | Mask that removes permissions from new files | 🎭 | umask 022 gives new files 644.'),
+          W('Inode | Structure holding a file’s metadata and block locations, but not its name | 🗃️'),
+        ],
+        cmds: [
+          K('Make `key.pem` readable and writable by its owner only', ['chmod 600 key.pem', 'chmod u=rw,go= key.pem'], ['chmod 777 key.pem', 'chown 600 key.pem', 'chmod 644 key.pem'], 'SSH refuses private keys that others can read.'),
+          K('Find all SUID files on the system', ['find / -perm -4000', 'find / -perm -4000 -type f', 'find / -perm -4000 -type f 2>/dev/null', 'find / -perm -u=s -type f 2>/dev/null', 'find / -perm /4000 -type f 2>/dev/null'], ['grep -r suid /', 'ls -l /suid', 'chmod 4000 /'], 'Useful to defenders and attackers alike.'),
+        ],
+        quizzes: [Q('What does mode 640 allow?', 'Owner reads and writes, group reads, others nothing', ['Everyone reads', 'Owner executes, group writes', 'Group reads and writes'], ''), Q('Where is the file name stored?', 'In the directory', ['In the inode', 'In the first data block', 'In /etc/fstab'], 'That is why one inode can have several names (hard links).')],
+      }),
+      L('5-2', '👥', 'Users and passwords', 'Accounts, groups and hashes', {
+        tips: [T('Two files', table(['File', 'Readable by', 'Contains'], [['/etc/passwd', 'Everyone', 'Name, UID, GID, home, shell'], ['/etc/shadow', 'root', 'Password hashes and ageing']]) + '<p>Hash prefixes: <code>$1$</code> MD5, <code>$5$</code> SHA-256, <code>$6$</code> SHA-512, <code>$y$</code> yescrypt.</p>')],
+        terms: [
+          W('/etc/passwd | World-readable list of accounts, UIDs and shells | 📄'),
+          W('/etc/shadow | Root-only file with password hashes | 🌑'),
+          W('root | The account with UID 0 and full control | 👑'),
+          W('sudo | Runs a single command with another user’s rights, usually root | ⚡ | `sudo -l` lists what you may run.'),
+          W('nologin; /sbin/nologin | Shell that refuses interactive logins, for service accounts | 🚷'),
+        ],
+        cmds: [
+          K('Create user `alice` with a home directory', ['useradd -m alice', 'useradd alice -m'], ['usermod -m alice', 'groupadd alice', 'passwd -m alice'], 'Then set a password with `passwd alice`.'),
+          K('Add `alice` to the extra group `dev` and keep the other groups', ['usermod -aG dev alice', 'usermod -a -G dev alice'], ['usermod -G dev alice', 'usermod -g dev alice', 'groupadd dev alice'], 'Without `-a`, she would lose her other extra groups.'),
+          K('Lock the account `alice`', ['usermod -L alice', 'passwd -l alice'], ['userdel alice', 'usermod -U alice', 'chmod 000 alice'], 'This blocks the password only: also check SSH keys and open sessions.'),
+          K('Delete `alice` and her home directory', ['userdel -r alice'], ['userdel alice', 'rm alice', 'usermod -r alice'], ''),
+        ],
+        quizzes: [Q('A second account in /etc/passwd has UID 0. What does it mean?', 'It has full root power, maybe a backdoor', ['It is disabled', 'It is a guest account', 'It has no password'], 'The kernel looks at the UID, not the name.')],
+      }),
+      L('5-3', '🔎', 'Investigation commands', 'Find what is running and what happened', {
+        tips: [T('Where to look', table(['Path', 'Contains'], [['/etc', 'Configuration'], ['/boot', 'Kernel and boot loader'], ['/var/log', 'Logs'], ['/proc', 'Live process and kernel data'], ['/tmp', 'Temporary files anyone can write']]))],
+        terms: [
+          W('PATH | List of directories the shell searches for commands | 🛤️ | A writable directory early in PATH allows command hijacking.'),
+          W('cron | Runs commands on a schedule | ⏰ | A favourite place for persistence.'),
+          W('Swap | Disk space used when RAM is full | 💾 | It can contain secrets from memory, so encrypt it.'),
+          W('Shebang; #! | First line of a script, naming its interpreter | #️⃣'),
+        ],
+        cmds: [
+          K('List all running processes with their owner', ['ps aux', 'ps -ef', 'ps auxf'], ['ls -la', 'df -h', 'who'], ''),
+          K('List listening TCP and UDP ports with their processes (ss)', ['ss -tulpn', 'ss -lntup', 'ss -tulnp', 'ss -tunlp'], ['ss -x', 'ip addr', 'ping -p'], '`netstat -tulpn` is the older version.'),
+          K('Search for “Failed password” in /var/log/auth.log', ['grep "Failed password" /var/log/auth.log', "grep 'Failed password' /var/log/auth.log"], ['find "Failed password" /var/log/auth.log', 'cat "Failed password"', 'chmod "Failed password" /var/log/auth.log'], ''),
+          K('List files opened by processes', ['lsof'], ['ls -o', 'openfiles', 'df'], ''),
+          K('Show the kernel version', ['uname -r'], ['kernel -v', 'whoami', 'cat /etc/passwd'], 'Attackers check it to pick a privilege-escalation exploit.'),
+        ],
+        quizzes: [Q('What does `cmd1 | cmd2` do?', 'Sends the output of cmd1 to cmd2', ['Runs cmd2 only if cmd1 fails', 'Writes cmd1’s output to a file', 'Runs both in the background'], '`||` runs on failure, `>` writes to a file, `&` runs in the background.')],
+      }),
+      L('5-4', '🏋️', 'Hardening', 'Encryption, SELinux and a smaller surface', {
+        terms: [
+          W('Hardening | Removing what is not needed and tightening what remains | 🔩'),
+          W('LUKS | Standard disk encryption on Linux, managed with cryptsetup | 🔒'),
+          W('SELinux | Mandatory access control for Linux, first developed by the NSA | 🧑‍✈️ | Modes: enforcing, permissive (logs only) and disabled.'),
+          W('ASLR; Address Space Layout Randomization | Places code and data at random memory addresses | 🎰'),
+          W('DEP; NX; Data Execution Prevention | Prevents code from running in data pages | 🧯'),
+          W('Btrfs | Copy-on-write file system with snapshots and checksums | 🌳'),
+        ],
+        orders: [O('Create an encrypted partition', ['`cryptsetup luksFormat /dev/sda3`', '`cryptsetup open /dev/sda3 data`', '`mkfs.ext4 /dev/mapper/data`', '`mount /dev/mapper/data /mnt`'], 'The file system goes on the opened mapper device, never on the raw partition.')],
+        quizzes: [
+          Q('SELinux blocks a web server from reading a file, although its permissions are 644. Why?', 'The mandatory policy applies on top of normal permissions', ['644 does not allow reading', 'SELinux is broken', 'The file is encrypted'], 'Look for “avc: denied” in the audit log and fix the label instead of disabling SELinux.'),
+          Q('Which step hardens a server most cheaply?', 'Removing unused services and drivers', ['Renaming the host', 'Adding more RAM', 'Changing the wallpaper'], 'Kernel options for Bluetooth, sound or NFS can go if nobody uses them.'),
+        ],
+        cmds: [K('Show the SELinux status', ['sestatus'], ['selinux --help', 'getfacl', 'aa-status'], '`setenforce 0` switches to permissive until the next reboot.')],
+        sorts: [B('Good or bad for a server?', { Hardening: ['SSH keys instead of passwords', 'Automatic security updates', 'Root login disabled over SSH'], Weakening: ['chmod -R 777 /var/www', 'SELinux disabled to fix an error', 'Same admin password everywhere'] })],
+      }),
+    ],
+    story: R('The helpful script', ['An administrator writes a backup script that runs every night as root from cron. To let a colleague edit it, they set its mode to 777.', 'A web application on the same server is hacked. The attacker only gets the `www-data` account, which has few rights.', 'The attacker lists writable files, finds the script and adds a line that creates a new account with UID 0.', 'The next morning, `/etc/passwd` has one line too many, and `/var/log` shows a root login at 02:13.'],
+      '+ The attacker went from www-data to root through a writable root script | This is privilege escalation.', '- Mode 777 lets only the owner write | It gives everyone every right.', '+ Any account with UID 0 is as powerful as root | The name does not matter.', '+ A group with mode 770 would have been safer | Only the two colleagues need access; keeping the script owned and writable by root alone is safer still.'),
+  },
+  // ============================================================ 6
+  {
+    n: 6, title: 'Symmetric cryptography', sub: 'From Caesar to AES', color: '#2b70c9', icon: '🔐', tools: ['cipher'],
+    can: ['Break classical ciphers', 'Explain why keystreams must never repeat', 'Choose a safe AES mode'],
+    lessons: [
+      L('6-1', '🏺', 'Classical ciphers', 'And how they fell', {
+        terms: [
+          W('Caesar cipher; caesar | Shifts every letter by the same amount | 🏛️'),
+          W('Substitution cipher; monoalphabetic substitution | Replaces each letter with another fixed letter | 🔤 | 26! keys (about 2^88), yet easy to break.'),
+          W('Frequency analysis | Breaking a cipher by counting how often symbols appear | 📊 | Described by Al-Kindi in the 9th century.'),
+          W('Vigenère cipher; vigenere; vigenere cipher | Uses a repeating keyword to pick a different shift for each letter | 🗝️'),
+          W('Kasiski examination; kasiski; kasiski test | Finds the key length from distances between repeated groups | 📐'),
+          W('Kerckhoffs’s principle; kerckhoffs principle; kerckhoffs | A system must stay secure even if everything except the key is known | 📢'),
+        ],
+        quizzes: [Q('A substitution cipher has 2^88 possible keys. Why is it weak?', 'Letter frequencies survive encryption', ['2^88 can be tried in a second', 'The key is always a word', 'It only works in Latin'], 'A large key space is necessary, not sufficient.'), Q('Repeated groups are 15, 25 and 40 letters apart. Likely Vigenère key length?', '5', ['15', '4', '8'], 'It is the greatest common divisor.')],
+        fills: [F('With a shift of 3, `CAT` becomes ___.', 'FDW', ['ZXQ', 'DBU', 'FBW'], '')],
+      }),
+      L('6-2', '🌊', 'XOR and stream ciphers', 'One key, one use', {
+        tips: [T('Why reuse is fatal', '<p>A stream cipher computes <code>c = m ⊕ keystream</code>.</p><p>Use the same keystream twice and <code>c1 ⊕ c2 = m1 ⊕ m2</code>: the key disappears and both messages can be recovered. It happened in the Venona project, WEP and MS-PPTP.</p>')],
+        terms: [
+          W('XOR | Bit operation that gives 1 when the two inputs differ | ⊕ | Applying the same value twice returns the original.'),
+          W('One-time pad; OTP cipher; one time pad | Random key as long as the message and used once | 📓'),
+          W('Perfect secrecy | The ciphertext reveals nothing about the message, whatever the attacker’s power | 🌌 | Shannon proved the key must be at least as long as the message.'),
+          W('Stream cipher | Encrypts by XORing data with a pseudo-random keystream | 🌊'),
+          W('Nonce; number used once | Value that must never repeat with the same key | 1️⃣'),
+          W('Malleability | Changing a ciphertext changes the plaintext in a predictable way | 🧪'),
+        ],
+        quizzes: [Q('What is `0b1100 ⊕ 0b1010`?', '`0110`', ['`1110`', '`1000`', '`0001`'], ''), Q('An attacker flips one bit of a stream-cipher message. What happens?', 'The same bit flips in the plaintext, unnoticed', ['Decryption fails with an error', 'The whole message is scrambled', 'Nothing at all'], 'Encryption is not integrity. Use authenticated encryption.')],
+        sorts: [B('Still acceptable?', { 'Use today': ['ChaCha20', 'Salsa20'], 'Do not use': ['RC4', 'WEP', 'CSS (DVD)'] })],
+      }),
+      L('6-3', '🧊', 'DES and AES', 'Block ciphers', {
+        tips: [T('AES at a glance', table(['', 'DES', 'AES'], [['Block', '64 bits', '128 bits'], ['Key', '56 bits', '128, 192 or 256'], ['Rounds', '16', '10, 12 or 14'], ['Structure', 'Feistel', 'Substitution-permutation']]))],
+        terms: [
+          W('Block cipher | Encrypts fixed-size blocks with a key | 🧱'),
+          W('DES; Data Encryption Standard | 1970s cipher with a 56-bit key, now broken by brute force | 🦕'),
+          W('3DES; Triple DES; TDES | Applies DES three times; retired | 3️⃣'),
+          W('AES; Advanced Encryption Standard | Standard cipher with 128-bit blocks and keys of 128 to 256 bits | 🏆'),
+          W('Feistel network; feistel | Design that processes half a block per round, so decryption reuses the same circuit | 🔄'),
+          W('Side-channel attack; side channel attack | Uses leaks such as timing or power, not the maths | 📡'),
+          W('Meet-in-the-middle; meet in the middle attack; meet-in-the-middle attack | Attack that makes double encryption barely stronger than single | 🎯 | It is why 2DES was never used.'),
+        ],
+        orders: [O('Order the steps of a normal AES round', ['SubBytes', 'ShiftRows', 'MixColumns', 'AddRoundKey'], 'The last round leaves out MixColumns.')],
+        quizzes: [Q('How many rounds does AES-128 use?', '10', ['16', '14', '12'], '12 for AES-192 and 14 for AES-256.'), Q('Each extra key bit makes brute force…', 'twice as long', ['one second longer', 'ten times longer', '1% longer'], '')],
+      }),
+      L('6-4', '🐧', 'Modes of operation', 'Never ECB', {
+        tips: [T('The ECB penguin', '<p>ECB encrypts equal blocks to equal blocks, so the outline of an image stays visible after encryption.</p><p>Today’s default is an <b>authenticated</b> mode such as AES-GCM: it hides the data and detects changes.</p>')],
+        terms: [
+          W('ECB; Electronic Codebook | Encrypts each block alone, so patterns show through | 🐧'),
+          W('CBC; Cipher Block Chaining | XORs each block with the previous ciphertext before encrypting | ⛓️'),
+          W('CTR; counter mode | Turns a block cipher into a stream cipher by encrypting a counter | 🔢 | It can run in parallel.'),
+          W('IV; initialization vector; initialisation vector | Value that makes equal messages encrypt differently | 🎲 | For CBC it must be unpredictable. It is not secret.'),
+          W('Padding | Extra bytes that fill the last block | 🧸'),
+          W('GCM; AES-GCM; Galois/Counter Mode | Counter mode plus an authentication tag | ✅'),
+        ],
+        quizzes: [Q('Two identical ciphertext blocks appear in a file. Which mode is likely?', 'ECB', ['CBC', 'CTR', 'GCM'], ''), Q('Which mode also detects tampering?', 'GCM', ['CTR', 'CBC', 'OFB'], 'Otherwise add a MAC, computed over the ciphertext.')],
+        cmds: [K('Encrypt `secret.txt` to `secret.enc` with AES-256-CBC, a password and PBKDF2', ['openssl enc -aes-256-cbc -pbkdf2 -in secret.txt -out secret.enc', 'openssl enc -aes-256-cbc -salt -pbkdf2 -in secret.txt -out secret.enc'], ['openssl dgst -sha256 secret.txt', 'openssl enc -aes-256-ecb -nosalt -in secret.txt', 'openssl rsa -in secret.txt'], 'Add `-d` to decrypt. Keep the salt: `-nosalt` is only for class experiments.')],
+      }),
+    ],
+    story: R('The reused key', ['A messaging start-up encrypts chats with a stream cipher. To save time, its developer uses the same key and the same nonce for every message.', 'A researcher captures two encrypted messages and XORs them. The result starts to make sense when she guesses that one of them begins with “Hello”.', 'The developer replies that the cipher has a 256-bit key and would take billions of years to brute-force.', 'The fix is a fresh nonce per message and an authenticated mode.'],
+      '+ XORing the two ciphertexts cancelled the keystream | c1 ⊕ c2 = m1 ⊕ m2.', '- The researcher had to brute-force the key | She never needed it.', '- A 512-bit key would have solved the problem | The flaw is reuse, not key length.', '+ The authenticated mode also protects integrity | A plain stream cipher is malleable.'),
+  },
+];
