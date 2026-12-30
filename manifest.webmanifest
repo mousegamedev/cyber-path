@@ -1,0 +1,17 @@
+{
+  "name": "CyberPath · Learn cybersecurity",
+  "short_name": "CyberPath",
+  "description": "Short, hands-on cybersecurity lessons with labs, case files, checkpoints and spaced-repetition reviews.",
+  "id": "./",
+  "start_url": "./#learn",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#131f24",
+  "theme_color": "#58cc02",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
